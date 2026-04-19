@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaptopRent Pro - Secure Edition</title>
+    <style>
+        :root { --p: #4f46e5; --s: #0891b2; --danger: #ef4444; --success: #22c55e; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f8fafc; margin: 0; color: #334155; }
+        .hidden { display: none !important; }
+        
+        /* Login Page */
+        #loginPage { height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--p), var(--s)); }
+        .box { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); text-align: center; width: 320px; }
+        .btn-log { width: 100%; padding: 12px; margin: 10px 0; border: none; border-radius: 10px; color: white; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        
+        /* Navigation */
+        nav { background: white; padding: 15px 5%; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        
+        /* Card & Table */
+        .card { background: white; padding: 25px; border-radius: 15px; margin-bottom: 25px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #e2e8f0; border-radius: 8px; box-sizing: border-box; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { text-align: left; padding: 15px; border-bottom: 1px solid #f1f5f9; }
+        th { background: #f8fafc; color: #64748b; font-size: 13px; text-transform: uppercase; }
+
+        /* User Catalog */
+        .grid-user { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+        .item { background: white; padding: 20px; border-radius: 15px; border: 1px solid #e2e8f0; transition: 0.3s; }
+        .item:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .price-tag { color: var(--p); font-size: 1.2rem; font-weight: bold; margin: 10px 0; }
+
+        /* Payment Panel */
+        #paymentPanel { background: #fff; border: 2px solid var(--p); padding: 25px; border-radius: 15px; margin-top: 30px; animation: slideUp 0.4s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Buttons */
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .btn-p { background: var(--p); color: white; }
+        .btn-s { background: var(--s); color: white; }
+        .btn-d { background: var(--danger); color: white; }
+        .btn-out { background: #fee2e2; color: #dc2626; }
+    </style>
+</head>
+<body>
+
+<div id="loginPage">
+    <div class="box">
+        <h1 style="color:var(--p); margin:0;">LaptopRent</h1>
+        <p style="margin-bottom:20px;">Sistem Persewaan Laptop Secure</p>
+        <button class="btn-log" style="background:var(--p)" onclick="loginAdmin()">Masuk Sebagai Admin</button>
+        <button class="btn-log" style="background:var(--s)" onclick="masuk('user')">Masuk Sebagai User</button>
+    </div>
+</div>
+
+<nav id="navbar" class="hidden">
+    <strong id="txtRole" style="font-size: 1.2rem; color: var(--p);">DASHBOARD</strong>
+    <button class="btn btn-out" onclick="keluar()">Logout</button>
+</nav>
+
+<div id="panelAdmin" class="container hidden">
+    <div class="card">
+        <h3 id="formTitle">Manajemen Inventaris</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <input type="text" id="inpNama" placeholder="Merk & Seri Laptop">
+            <input type="number" id="inpHarga" placeholder="Harga Sewa / Hari">
+        </div>
+        <select id="inpStatus">
+            <option value="Tersedia">Tersedia</option>
+            <option value="Disewa">Sedang Disewa</option>
+        </select>
+        <input type="hidden" id="saveIdx">
+        <button class="btn btn-p" style="width:100%" onclick="aksiSimpan()">Simpan & Update Real-time</button>
+    </div>
+
+    <div class="card">
+        <h3>Daftar Laptop Terdaftar</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Unit Laptop</th>
+                    <th>Harga / Hari</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="bodyTabel"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="panelUser" class="container hidden">
+    <h2 style="text-align: center; margin-bottom: 30px;">Pilih Laptop Impian Anda</h2>
+    <div id="gridUser" class="grid-user"></div>
+
+    <div id="paymentPanel" class="hidden">
+        <h3 style="margin-top:0; color:var(--p);">💳 Konfirmasi Pembayaran</h3>
+        <p id="payDetail" style="font-size: 1.1rem;"></p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div>
+                <label>Nama Anda:</label>
+                <input type="text" id="custName" placeholder="Nama Lengkap">
+            </div>
+            <div>
+                <label>Metode Pembayaran:</label>
+                <select id="payMethod">
+                    <option>QRIS / Digital Pay</option>
+                    <option>Transfer Bank Virtual Account</option>
+                    <option>Tunai / Cash</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn btn-p" style="width:100%; margin-top:10px;" onclick="bayarSekarang()">Konfirmasi & Sewa</button>
+        <button class="btn" style="background:#f1f5f9; width:100%; margin-top:5px;" onclick="tutupBayar()">Batalkan</button>
+    </div>
+</div>
+
+<script>
+    // Database Katalog Sangat Banyak
+    let db = [
+        { nama: "Macbook Pro M2 Max", harga: 650000, status: "Tersedia" },
+        { nama: "Asus ROG Zephyrus G14", harga: 550000, status: "Tersedia" },
+        { nama: "Lenovo ThinkPad X1 Carbon", harga: 350000, status: "Tersedia" },
+        { nama: "HP Victus 15 Gaming", harga: 300000, status: "Disewa" },
+        { nama: "Dell XPS 13 Plus", harga: 450000, status: "Tersedia" },
+        { nama: "Acer Predator Helios 300", harga: 480000, status: "Tersedia" },
+        { nama: "MSI Katana GF66", harga: 380000, status: "Tersedia" },
+        { nama: "Macbook Air M1", harga: 300000, status: "Tersedia" },
+        { nama: "Asus Vivobook 14", harga: 200000, status: "Tersedia" },
+        { nama: "Lenovo Legion 5", harga: 420000, status: "Disewa" }
+    ];
+
+    let selectedUnit = null;
+
+    // FUNGSI LOGIN ADMIN DENGAN PASSWORD
+    function loginAdmin() {
+        let pass = prompt("Masukkan Password Admin:");
+        if (pass === "admin123") {
+            masuk('admin');
+        } else {
+            alert("Password Salah! Akses ditolak.");
+        }
+    }
+
+    function masuk(role) {
+        document.getElementById('loginPage').classList.add('hidden');
+        document.getElementById('navbar').classList.remove('hidden');
+        if(role === 'admin') {
+            document.getElementById('panelAdmin').classList.remove('hidden');
+            document.getElementById('panelUser').classList.add('hidden');
+            document.getElementById('txtRole').innerText = "🛠️ ADMIN CONTROL PANEL";
+        } else {
+            document.getElementById('panelUser').classList.remove('hidden');
+            document.getElementById('panelAdmin').classList.add('hidden');
+            document.getElementById('txtRole').innerText = "🛒 USER MARKETPLACE";
+        }
+        refresh();
+    }
+
+    function keluar() { location.reload(); }
+
+    function refresh() {
+        const tabel = document.getElementById('bodyTabel');
+        const grid = document.getElementById('gridUser');
+        tabel.innerHTML = '';
+        grid.innerHTML = '';
+
+        db.forEach((item, index) => {
+            const hargaFormat = "Rp " + Number(item.harga).toLocaleString('id-ID');
+            
+            // Render Tabel Admin (Data sinkron dengan Edit)
+            tabel.innerHTML += `
+                <tr>
+                    <td><b>${item.nama}</b></td>
+                    <td>${hargaFormat}</td>
+                    <td><b style="color:${item.status === 'Tersedia' ? 'green' : 'red'}">${item.status}</b></td>
+                    <td>
+                        <button class="btn btn-s" style="padding:5px 10px" onclick="panggilEdit(${index})">Edit</button>
+                        <button class="btn btn-d" style="padding:5px 10px" onclick="hapusData(${index})">Hapus</button>
+                    </td>
+                </tr>`;
+
+            // Render Katalog User
+            if(item.status === 'Tersedia') {
+                grid.innerHTML += `
+                    <div class="item">
+                        <h3 style="margin:0">${item.nama}</h3>
+                        <p class="price-tag">${hargaFormat}</p>
+                        <button class="btn btn-s" style="width:100%" onclick="bukaBayar(${index})">Sewa Sekarang</button>
+                    </div>`;
+            }
+        });
+    }
+
+    function aksiSimpan() {
+        const n = document.getElementById('inpNama').value;
+        const h = document.getElementById('inpHarga').value;
+        const s = document.getElementById('inpStatus').value;
+        const idx = document.getElementById('saveIdx').value;
+
+        if(!n || h === "") return alert("Mohon lengkapi data laptop!");
+
+        const hargaAngka = parseInt(h);
+
+        if(idx === "") {
+            db.push({ nama: n, harga: hargaAngka, status: s });
+        } else {
+            db[idx] = { nama: n, harga: hargaAngka, status: s };
+            document.getElementById('saveIdx').value = "";
+            document.getElementById('formTitle').innerText = "Manajemen Inventaris";
+        }
+        
+        document.getElementById('inpNama').value = "";
+        document.getElementById('inpHarga').value = "";
+        refresh(); 
+        alert("Sistem Berhasil Diupdate!");
+    }
+
+    function panggilEdit(i) {
+        document.getElementById('inpNama').value = db[i].nama;
+        document.getElementById('inpHarga').value = db[i].harga;
+        document.getElementById('inpStatus').value = db[i].status;
+        document.getElementById('saveIdx').value = i;
+        document.getElementById('formTitle').innerText = "Sedang Mengedit: " + db[i].nama;
+        window.scrollTo(0,0);
+    }
+
+    function hapusData(i) {
+        if(confirm("Yakin hapus data " + db[i].nama + "?")) {
+            db.splice(i, 1);
+            refresh();
+        }
+    }
+
+    function bukaBayar(i) {
+        selectedUnit = db[i];
+        document.getElementById('paymentPanel').classList.remove('hidden');
+        document.getElementById('payDetail').innerHTML = `Unit: <b>${selectedUnit.nama}</b><br>Harga: <b>Rp ${selectedUnit.harga.toLocaleString('id-ID')} / Hari</b>`;
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    function tutupBayar() {
+        document.getElementById('paymentPanel').classList.add('hidden');
+    }
+
+    function bayarSekarang() {
+        const nama = document.getElementById('custName').value;
+        if(!nama) return alert("Isi nama Anda dulu bro!");
+        alert(`Pesanan Berhasil!\nNama: ${nama}\nUnit: ${selectedUnit.nama}\nStatus: Menunggu Pembayaran.`);
+        tutupBayar();
+        document.getElementById('custName').value = "";
+    }
+</script>
+
+</body>
+</html>
